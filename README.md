@@ -1,0 +1,102 @@
+# SoundEra
+
+Originalni glazbeni party kviz za iPhone, iPad, Android i računala. Radi kao PWA, bez nativnih aplikacija, instalacije iz trgovine ili obavezne pretplate. Hrvatsko sučelje, 12 igrača po sobi.
+
+## Pravila
+
+- Kreiraj sobu, izaberi 5, 8, 12 ili 20 rundi. Prijatelji unose šesteroznamenkasti kod ili otvaraju podijeljenu poveznicu.
+- **Naslov i izvođač:** svi vide naziv pjesme i pogađaju godinu izdanja.
+- **DJ:** voditelj vidi naziv pjesme i pušta vlastitu audio datoteku (ili glazbu iz svojeg autoriziranog izvora). Ostali vide samo pitanje. DJ ne osvaja bodove. Aplikacija ne struji audio na druge telefone.
+- Svi igrači zasebno šalju odgovor. Voditelj otkriva godinu; rezultat se računa na serveru, bez mogućnosti izmjene odgovora. Otkrivene pjesme slažu se na zajedničku vremensku crtu.
+- Bodovanje: točna godina 100, odstupanje 1 godina 80, 2–3 godina 60, 4–5 godina 40, 6–10 godina 20, ostalo 0.
+- Pobjeđuje osoba s najviše bodova, uz prikaz izjednačenja.
+- Demo katalog sadrži 48 zapisa s naslovom, izvođačem i godinom (prvo izdanje odabrane verzije, bez reizdanja i remastera). Za natjecateljsku igru provjeri godine i učitaj vlastitu listu, jer se godine albuma i singla pojedinih pjesama mogu razlikovati. Nema priloženih snimki, stihova, glazbe ili omota.
+
+## 1. Lokalni demo (bez Supabasea)
+
+Potreban je Node.js 22 ili noviji (Windows, macOS ili Linux). Python više nije potreban.
+
+```bash
+npm start
+```
+
+Otvori http://localhost:8000 (ako je port zauzet, postavi varijablu `PORT`). Kreiraj sobu, otvori novu karticu istog preglednika i unesi kod sobe s drugim imenom. Demo koristi localStorage kao zajedničku memoriju; ne radi preko različitih uređaja, profila ili preglednika i nije siguran za natjecanje.
+
+```bash
+npm install   # samo prvi put
+npm test
+```
+
+Testovi izvršavaju i `supabase/schema.sql` u ugrađenom PostgreSQL-u (PGlite) i uspoređuju ga s lokalnim engineom. Ako mijenjaš pravila igre, promijeni oboje: `public/engine.js` i `supabase/schema.sql`.
+
+Za multiplayer test na jednom računalu (s konfiguriranim Supabaseom) koristi drugi preglednik ili privatni prozor, jer online sesija vrijedi za cijeli preglednik.
+
+## 2. Pravi multiplayer na Supabase Free
+
+1. Otvori https://supabase.com/dashboard i kreiraj novi **Free** projekt. Odaberi sigurnu lozinku za bazu. Ne dijeli lozinku.
+2. U projektu otvori **SQL Editor → New query**. U njega kopiraj cijeli sadržaj `supabase/schema.sql` i pokreni SQL (Run).
+3. U postavkama/API Keys (ili Connect) kopiraj:
+   - Project URL, npr. `https://example.supabase.co`
+   - Publishable key (`sb_publishable_...`) ili legacy anon key.
+4. Nikad ne koristi secret key, service-role key ili lozinku baze u frontendu.
+5. Za lokalnu provjeru upiši URL i javni ključ u `public/config.js`, pokreni lokalni server i otvori stranicu.
+
+Projekt koristi JSON RPC preko HTTPS-a i sinkronizira stanje svake 2 sekunde dok je soba otvorena. Baza zaključava red sobe pri svakoj izmjeni, provjerava ulogu voditelja, runde i odgovor te ne vraća ključeve igrača, buduće pjesme ili godinu prije otkrivanja. Ključevi igrača generiraju se lokalno nasumično. Kod sobe nije lozinka: bilo tko tko zna ili pogodi kod može ući u otvorenu čekaonicu. Ova MVP verzija namijenjena je privatnom društvu, ne javnom natjecanju; nema zaštitu od masovnog stvaranja soba, rate limiting ni korisničke račune.
+
+Besplatni Supabase ima ograničenja korištenja i može pauzirati projekt nakon tjedan dana neaktivnosti; projekt je moguće ponovo aktivirati u dashboardu. Ne nadograđuj na plaćeni paket. Cijene i ograničenja: https://supabase.com/pricing .
+
+## 3. GitHub Pages deployment — automatski nakon svakog push-a
+
+Kreiraj prazan **public** GitHub repozitorij naziva `soundera` (besplatni GitHub Pages zahtijeva javni repozitorij).
+
+Iz direktorija u kojem se nalazi ovaj README:
+
+```bash
+git init -b main
+git add .
+git commit -m "Initial SoundEra PWA"
+git remote add origin https://github.com/TVOJE-IME/soundera.git
+git push -u origin main
+```
+
+U GitHub repozitoriju:
+1. **Settings → Secrets and variables → Actions → Variables → New repository variable**: dodaj `SUPABASE_URL` i `SUPABASE_ANON_KEY` (vrijednosti iz koraka 2; samo javni/publishable key).
+2. **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. **Actions → Deploy SoundEra to GitHub Pages → Run workflow**, jer prvi push može biti prije konfiguracije Pages.
+4. Nakon uspješnog workflowa odaberi View deployment. URL je obično `https://TVOJE-IME.github.io/soundera/`.
+5. Svaki sljedeći push na `main` automatski pokreće testove i deployment.
+
+Ako varijable nisu postavljene, deployment namjerno ostaje u lokalnom demo načinu. SQL backend treba postaviti samo jednom, osim budućih migracija.
+
+## 4. Instalacija
+
+- iPhone / iPad: otvori URL u Safariju, Share → Add to Home Screen.
+- Android: otvori URL u Chromeu, izbornik → Install app / Add to Home screen.
+- Računalo: standardni preglednik ili PWA install ako je dostupan.
+
+Mobilni demo bez interneta može koristiti prethodno učitanu aplikaciju. Pravi multiplayer zahtijeva internetsku vezu. Chrome/Safari uređaje obavezno testiraj nakon stvarnog deploymenta.
+
+## Vlastita glazba
+
+Kreiraj JSON datoteku prema primjeru `public/example-deck.json`, najmanje 5 pjesama i barem onoliko koliko odabranih rundi:
+
+```json
+[
+  {"title":"Naslov","artist":"Izvođač","year":1985}
+]
+```
+
+Učitaj listu pri kreiranju sobe, pa u DJ načinu odaberi lokalni audio za svaki prikazani naslov. Za slušanje na daljinu svaki sudionik treba imati pristup istoj glazbi preko vlastitog autoriziranog izvora; ova aplikacija ne reproducira zaštićene snimke s interneta.
+
+## Struktura
+
+- `public/` — PWA (HTML, CSS, JavaScript, ikone, manifest, service worker)
+- `supabase/schema.sql` — tablica privatnih soba i validirane RPC funkcije
+- `tests/engine.test.js` — automatski testovi bodovanja, skrivanja odgovora, DJ načina i tijeka igre
+- `tests/schema.test.js` — testovi SQL sheme i usklađenosti s lokalnim engineom
+- `scripts/serve.js` — lokalni razvojni server
+- `.github/workflows/deploy.yml` — CI/CD za GitHub Pages
+
+## Status i ograničenja
+
+Automatski su testirani lokalni engine i SQL shema (u ugrađenom PostgreSQL-u). Oba načina igre provjerena su u desktop Chromiumu, a mrežni način protiv lokalne zamjene za Supabase. Pravi Supabase projekt, GitHub Pages te fizički iOS i Android uređaji još nisu testirani. U slučaju izlaska iz sobe igrač ostaje u popisu do završetka/prestanka igre; ponovno otvaranje aplikacije vraća sesiju (u lokalnom demu samo reload istog taba). Sobe se čiste prilikom kreiranja nove sobe nakon 24 sata od posljednje promjene. Ne postoji centralni audio streaming niti automatska reprodukcija komercijalnog kataloga.
