@@ -3,6 +3,7 @@ import * as api from './backend.js';
 import {spotifyUrl,spotifyAppUrl} from './spotify.js';
 import {youtubeId} from './youtube.js';
 import * as music from './player.js';
+import './update.js';
 const app=document.querySelector('#app'),conn=document.querySelector('#connection');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const query=new URLSearchParams(location.search);

@@ -68,6 +68,10 @@ U GitHub repozitoriju:
 
 Ako varijable nisu postavljene, deployment namjerno ostaje u lokalnom demo načinu. SQL backend treba postaviti samo jednom, osim budućih migracija.
 
+### Ažuriranje igre
+
+Svaka objava dobiva verziju `<verzija iz package.json>+<broj builda>`, vidljivu u podnožju. Igra provjerava novu verziju pri otvaranju, povratku na nju i svakih 15 minuta te nudi gumb **Ažuriraj**. Nikad se ne ažurira sama usred igre. Pri većim promjenama povećaj verziju u `package.json`. Ako dodaš novu datoteku u `public/`, upiši je i u popis `FILES` u `public/sw.js`.
+
 ## 4. Instalacija
 
 - iPhone / iPad: otvori URL u Safariju, Share → Add to Home Screen.
