@@ -15,6 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -27,7 +29,8 @@ jobs:
         run: |
           node --input-type=module -e 'import fs from "node:fs"; const url=process.env.SUPABASE_URL||""; const key=process.env.SUPABASE_ANON_KEY||""; if (key.startsWith("sb_secret_") || (key.startsWith("eyJ") && JSON.parse(Buffer.from(key.split(".")[1],"base64url")).role!=="anon")) throw Error("Use a publishable/anon key, never a secret key"); fs.writeFileSync("public/config.js", "window.SOUNDERA_CONFIG = "+JSON.stringify({url,key})+";\n");'
       - name: Stamp version
-        run: node scripts/stamp-version.js ${{ github.run_number }}
+        # Song database refreshes do not count as a new version of the game.
+        run: node scripts/stamp-version.js "$(git rev-list --count HEAD -- . ':!public/catalog.json')"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

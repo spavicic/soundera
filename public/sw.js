@@ -1,5 +1,5 @@
 const CACHE='soundera-v5';
-const FILES=['./','./index.html','./styles.css','./config.js','./app.js','./catalog.js','./engine.js','./spotify.js','./youtube.js','./player.js','./update.js','./setup.js','./filters.js','./version.js','./backend.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./example-deck.json'];
+const FILES=['./','./index.html','./styles.css','./config.js','./app.js','./catalog.js','./engine.js','./spotify.js','./youtube.js','./player.js','./update.js','./setup.js','./filters.js','./library.js','./catalog.json','./version.js','./backend.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./example-deck.json'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('soundera-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

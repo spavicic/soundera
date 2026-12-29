@@ -1,6 +1,5 @@
 // The DJ's visible YouTube player. It lives outside #app so that re-rendering the room never reloads
 // the iframe: music keeps playing through the reveal, and iOS keeps its permission to play sound.
-import {youtubeId} from './youtube.js';
 let api,player,ready=false,current=null,wantPlay=false,state='loading',watchdog,notify=()=>{};
 const box=document.querySelector('#player');
 const set=s=>{if(s!==state){state=s;notify(s)}};
@@ -21,8 +20,7 @@ function changed({data}){
  else if(data===2)set('paused');
  else if(data===0||data===5)set('ready');
 }
-export async function show(track){
- const id=youtubeId(track);
+export async function show(id){
  if(id===current)return;
  if(!box){set('error');return} // A cached older index.html.
  clearTimeout(watchdog);current=id;wantPlay=false;box.hidden=false;set('loading');

@@ -1,0 +1,35 @@
+# Refreshes the song database every week: removes songs whose video is gone and adds a few new ones.
+# It publishes only when the tests pass. Games in progress keep their own copy of the songs.
+name: Refresh song database
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: catalog
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run catalog -- 60 150
+      - run: npm test
+      - name: Publish changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- public/catalog.json; then echo "No changes"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh the song database" -- public/catalog.json
+          git push
+          # A push made with this token does not start other workflows by itself.
+          gh workflow run deploy.yml --ref main

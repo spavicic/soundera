@@ -4,13 +4,13 @@ Originalni glazbeni party kviz za iPhone, iPad, Android i računala. Radi kao PW
 
 ## Pravila
 
-- Kreiraj sobu, izaberi tip igre (npr. Osamdesete, Rock) ili vlastite kriterije: godine, regiju izvođača i žanr. Zatim izaberi 5, 8, 12 ili 20 rundi. Prednost imaju pjesme koje na tvom uređaju još nisu odigrane. Prijatelji unose šesteroznamenkasti kod ili otvaraju podijeljenu poveznicu.
+- Kreiraj sobu, izaberi tip igre (npr. Osamdesete, Rock i metal, Domaći hitovi) ili vlastite kriterije: godine, regiju, žanr, jezik, poznatost i Euroviziju. Kriterije možeš spremiti kao **vlastiti tip igre** (ostaje na tom uređaju). Zatim izaberi 5, 8, 12 ili 20 rundi. Prednost imaju pjesme koje na tvom uređaju još nisu odigrane.
 - **Naslov i izvođač:** svi vide naziv pjesme i pogađaju godinu izdanja.
 - **DJ:** voditelj vidi naziv pjesme te je dodirom na ploču pušta i zaustavlja u YouTube playeru unutar igre (rezerva: Spotify ili vlastita audio datoteka). Ostali vide samo pitanje. DJ ne osvaja bodove. Aplikacija ne struji audio na druge telefone.
 - Svi igrači zasebno šalju odgovor. Voditelj otkriva godinu; rezultat se računa na serveru, bez mogućnosti izmjene odgovora. Otkrivene pjesme slažu se na zajedničku vremensku crtu.
 - Bodovanje: točna godina 100, odstupanje 1 godina 80, 2–3 godina 60, 4–5 godina 40, 6–10 godina 20, ostalo 0.
 - Pobjeđuje osoba s najviše bodova, uz prikaz izjednačenja.
-- Demo katalog sadrži 48 zapisa s naslovom, izvođačem i godinom (prvo izdanje odabrane verzije, bez reizdanja i remastera). Za natjecateljsku igru provjeri godine i učitaj vlastitu listu, jer se godine albuma i singla pojedinih pjesama mogu razlikovati. Nema priloženih snimki, stihova, glazbe ili omota.
+- Pjesme dolaze iz baze `public/catalog.json` (vidi „Baza pjesama”). Godina je godina prvog izdanja; kod pjesama s albuma izdanih kasnije kao singl moguća je razlika od jedne godine.
 
 ## 1. Lokalni demo (bez Supabasea)
 
@@ -80,9 +80,22 @@ Svaka objava dobiva verziju `<verzija iz package.json>+<broj builda>`, vidljivu 
 
 Mobilni demo bez interneta može koristiti prethodno učitanu aplikaciju. Pravi multiplayer zahtijeva internetsku vezu. Chrome/Safari uređaje obavezno testiraj nakon stvarnog deploymenta.
 
+## Baza pjesama
+
+`public/catalog.json` sadrži naslov, izvođača, godinu, državu, žanr, jezik, poznatost i video svake pjesme. Slaže je `npm run catalog -- [najviše novih] [najviše sporih provjera]`:
+
+- podaci su s Wikidate (CC0), godinu mora potvrditi MusicBrainz, a YouTube mora potvrditi da video postoji i odgovara pjesmi;
+- `scripts/domestic.json` — ručno birani domaći hitovi; ovdje dodaj nove;
+- `scripts/corrections.json` — ispravci pojedinih podataka ili uklanjanje pjesme;
+- `scripts/excluded.json` — videi koji se ne mogu pustiti unutar igre.
+
+GitHub Actions (`catalog.yml`) svakog ponedjeljka uklanja pjesme čiji je video nestao, dodaje do 60 novih i objavljuje bazu ako testovi prođu. Možeš ga pokrenuti i ručno: **Actions → Refresh song database → Run workflow**. GitHub gasi zakazana pokretanja nakon 60 dana bez aktivnosti u repozitoriju.
+
+Igra bazu osvježava u pozadini pri otvaranju, povratku na nju i kreiranju sobe. Započeta igra se ne mijenja: soba ima vlastitu kopiju pjesama, a voditeljev uređaj pamti njihove videe. Nova baza vrijedi od sljedeće igre; bez interneta vrijedi zadnja spremljena.
+
 ## Glazba s YouTubea
 
-Pjesme iz početnog kataloga sviraju u službenom ugrađenom YouTube playeru koji vidi samo voditelj, u oba načina igre. Player mora ostati vidljiv (najmanje 200×200 px), a zaslon uključen. ID-ovi videa su u `public/youtube.js`; koristi samo službene videe koji dopuštaju ugradnju. Mogući su oglasi. Pjesme iz vlastite liste nemaju video pa ploča otvara Spotify.
+Pjesme iz baze sviraju u službenom ugrađenom YouTube playeru koji vidi samo voditelj, u oba načina igre. Player mora ostati vidljiv (najmanje 200×200 px), a zaslon uključen. ID-ovi videa su u bazi; za vlastite dodatke koristi samo službene videe koji dopuštaju ugradnju. Mogući su oglasi. Za pjesme iz vlastite liste bez polja `youtube` ploča otvara Spotify.
 
 ## Glazba sa Spotifyja
 
@@ -100,7 +113,7 @@ Kreiraj JSON datoteku prema primjeru `public/example-deck.json`, najmanje 5 pjes
 ]
 ```
 
-Neobavezna polja `country` (ISO kod, npr. `"HR"`) i `genre` (`pop`, `rock`, `soul`, `disco`, `rnb`, `hiphop`, `electronic`) omogućuju filtriranje po regiji i žanru. Tipovi igre i grupe definirani su u `public/filters.js`; tip s manje od 5 pjesama ne prikazuje se.
+Neobavezna polja: `country` (ISO kod, npr. `"HR"`), `genre` (`pop`, `rock`, `metal`, `dance`, `soul`, `hiphop`, `latin`, `folk`) i `youtube` (ID videa od 11 znakova). Tipovi igre i grupe definirani su u `public/filters.js`.
 
 Učitaj listu pri kreiranju sobe, pa u DJ načinu pusti pjesmu preko Spotifyja ili odaberi lokalni audio. Za slušanje na daljinu svaki sudionik treba imati pristup istoj glazbi preko vlastitog autoriziranog izvora; ova aplikacija ne reproducira zaštićene snimke s interneta.
 
