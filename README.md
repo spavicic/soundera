@@ -6,7 +6,7 @@ Originalni glazbeni party kviz za iPhone, iPad, Android i računala. Radi kao PW
 
 - Kreiraj sobu, izaberi 5, 8, 12 ili 20 rundi. Prijatelji unose šesteroznamenkasti kod ili otvaraju podijeljenu poveznicu.
 - **Naslov i izvođač:** svi vide naziv pjesme i pogađaju godinu izdanja.
-- **DJ:** voditelj vidi naziv pjesme i pušta vlastitu audio datoteku (ili glazbu iz svojeg autoriziranog izvora). Ostali vide samo pitanje. DJ ne osvaja bodove. Aplikacija ne struji audio na druge telefone.
+- **DJ:** voditelj vidi naziv pjesme i dodirom na ploču otvara je na Spotifyju (ili pušta vlastitu audio datoteku). Ostali vide samo pitanje. DJ ne osvaja bodove. Aplikacija ne struji audio na druge telefone.
 - Svi igrači zasebno šalju odgovor. Voditelj otkriva godinu; rezultat se računa na serveru, bez mogućnosti izmjene odgovora. Otkrivene pjesme slažu se na zajedničku vremensku crtu.
 - Bodovanje: točna godina 100, odstupanje 1 godina 80, 2–3 godina 60, 4–5 godina 40, 6–10 godina 20, ostalo 0.
 - Pobjeđuje osoba s najviše bodova, uz prikaz izjednačenja.
@@ -76,6 +76,12 @@ Ako varijable nisu postavljene, deployment namjerno ostaje u lokalnom demo nači
 
 Mobilni demo bez interneta može koristiti prethodno učitanu aplikaciju. Pravi multiplayer zahtijeva internetsku vezu. Chrome/Safari uređaje obavezno testiraj nakon stvarnog deploymenta.
 
+## Glazba sa Spotifyja
+
+Ploča na kartici pjesme otvara pjesmu u instaliranoj aplikaciji Spotify. Bez aplikacije koristi poveznicu „Otvori u pregledniku” ispod ploče. Potreban je Spotify račun; Premium nije uvjet, ali besplatni račun ima ograničenja (oglasi, na mobitelu često nasumični redoslijed). Pjesme iz početnog kataloga imaju točan ID u `public/spotify.js`, a pjesme iz vlastite liste otvaraju pretragu po naslovu i izvođaču.
+
+Ugrađeni Spotify player, Web API i SDK namjerno se ne koriste: njihovi uvjeti zabranjuju igre i kvizove bez pismenog odobrenja Spotifyja.
+
 ## Vlastita glazba
 
 Kreiraj JSON datoteku prema primjeru `public/example-deck.json`, najmanje 5 pjesama i barem onoliko koliko odabranih rundi:
@@ -86,7 +92,7 @@ Kreiraj JSON datoteku prema primjeru `public/example-deck.json`, najmanje 5 pjes
 ]
 ```
 
-Učitaj listu pri kreiranju sobe, pa u DJ načinu odaberi lokalni audio za svaki prikazani naslov. Za slušanje na daljinu svaki sudionik treba imati pristup istoj glazbi preko vlastitog autoriziranog izvora; ova aplikacija ne reproducira zaštićene snimke s interneta.
+Učitaj listu pri kreiranju sobe, pa u DJ načinu pusti pjesmu preko Spotifyja ili odaberi lokalni audio. Za slušanje na daljinu svaki sudionik treba imati pristup istoj glazbi preko vlastitog autoriziranog izvora; ova aplikacija ne reproducira zaštićene snimke s interneta.
 
 ## Struktura
 
