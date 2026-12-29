@@ -80,13 +80,13 @@ Svaka objava dobiva verziju `<verzija iz package.json>+<broj builda>`, vidljivu 
 
 Mobilni demo bez interneta može koristiti prethodno učitanu aplikaciju. Pravi multiplayer zahtijeva internetsku vezu. Chrome/Safari uređaje obavezno testiraj nakon stvarnog deploymenta.
 
-## Glazba s YouTubea (DJ način)
+## Glazba s YouTubea
 
-Pjesme iz početnog kataloga sviraju u službenom ugrađenom YouTube playeru koji vidi samo DJ. Player mora ostati vidljiv (najmanje 200×200 px), a zaslon uključen. ID-ovi videa su u `public/youtube.js`; koristi samo službene videe koji dopuštaju ugradnju. Mogući su oglasi. Pjesme iz vlastite liste nemaju video pa ploča otvara Spotify.
+Pjesme iz početnog kataloga sviraju u službenom ugrađenom YouTube playeru koji vidi samo voditelj, u oba načina igre. Player mora ostati vidljiv (najmanje 200×200 px), a zaslon uključen. ID-ovi videa su u `public/youtube.js`; koristi samo službene videe koji dopuštaju ugradnju. Mogući su oglasi. Pjesme iz vlastite liste nemaju video pa ploča otvara Spotify.
 
 ## Glazba sa Spotifyja
 
-U načinu „Naslov i izvođač” ploča na kartici pjesme otvara pjesmu u instaliranoj aplikaciji Spotify; u DJ načinu to je rezervna poveznica. Bez aplikacije koristi poveznicu „Otvori u pregledniku” ispod ploče. Potreban je Spotify račun; Premium nije uvjet, ali besplatni račun ima ograničenja (oglasi, na mobitelu često nasumični redoslijed). Pjesme iz početnog kataloga imaju točan ID u `public/spotify.js`, a pjesme iz vlastite liste otvaraju pretragu po naslovu i izvođaču.
+Spotify je samo rezerva: poveznica se pojavi kad YouTube ne može pustiti pjesmu, a za pjesme iz vlastite liste otvara ga ploča. Bez aplikacije koristi poveznicu „Otvori u pregledniku” ispod ploče. Potreban je Spotify račun; Premium nije uvjet, ali besplatni račun ima ograničenja (oglasi, na mobitelu često nasumični redoslijed). Pjesme iz početnog kataloga imaju točan ID u `public/spotify.js`, a pjesme iz vlastite liste otvaraju pretragu po naslovu i izvođaču.
 
 Ugrađeni Spotify player, Web API i SDK namjerno se ne koriste: njihovi uvjeti zabranjuju igre i kvizove bez pismenog odobrenja Spotifyja.
 
