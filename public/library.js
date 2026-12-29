@@ -31,8 +31,9 @@ export const refresh=()=>busy??=(async()=>{
   write(storageKey,data);use(next);return true;
  }catch{return false}finally{busy=null}
 })();
-// The videos of the room this device hosts, fixed at the moment of creation.
-export const saveGame=(code,chosen)=>write(gameKey,{code,videos:Object.fromEntries(chosen.filter(t=>t.youtube).map(t=>[songKey(t),t.youtube]))});
+// The videos of the room this device hosts, fixed at the moment of creation. Songs from the player's own
+// list may have no video, so the database is asked for it.
+export const saveGame=(code,chosen)=>write(gameKey,{code,videos:Object.fromEntries(chosen.map(t=>[songKey(t),t.youtube??videos.get(songKey(t))]).filter(([,id])=>id))});
 export function videoFor(track,code){
  const game=read(gameKey);
  if(game?.code===code)return game.videos[songKey(track)]??null;

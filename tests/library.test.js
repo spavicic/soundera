@@ -55,3 +55,9 @@ test('a refresh does not change the game in progress, even after reopening the a
   lib=await open();
  }
 });
+test('songs from an own list use the video from the database when they have none',async()=>{
+ store.clear();const lib=await open(),{title,artist,year}=catalog[0],own={title:'Moja',artist:'Pjesma',year:2000};
+ lib.saveGame('123456',[{title,artist,year},own]);
+ assert.equal(lib.videoFor({title,artist},'123456'),youtubeId(catalog[0]));
+ assert.equal(lib.videoFor(own,'123456'),null);
+});
