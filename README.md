@@ -4,7 +4,7 @@ Originalni glazbeni party kviz za iPhone, iPad, Android i računala. Radi kao PW
 
 ## Pravila
 
-- Kreiraj sobu, izaberi 5, 8, 12 ili 20 rundi. Prijatelji unose šesteroznamenkasti kod ili otvaraju podijeljenu poveznicu.
+- Kreiraj sobu, izaberi tip igre (npr. Osamdesete, Rock) ili vlastite kriterije: godine, regiju izvođača i žanr. Zatim izaberi 5, 8, 12 ili 20 rundi. Prednost imaju pjesme koje na tvom uređaju još nisu odigrane. Prijatelji unose šesteroznamenkasti kod ili otvaraju podijeljenu poveznicu.
 - **Naslov i izvođač:** svi vide naziv pjesme i pogađaju godinu izdanja.
 - **DJ:** voditelj vidi naziv pjesme te je dodirom na ploču pušta i zaustavlja u YouTube playeru unutar igre (rezerva: Spotify ili vlastita audio datoteka). Ostali vide samo pitanje. DJ ne osvaja bodove. Aplikacija ne struji audio na druge telefone.
 - Svi igrači zasebno šalju odgovor. Voditelj otkriva godinu; rezultat se računa na serveru, bez mogućnosti izmjene odgovora. Otkrivene pjesme slažu se na zajedničku vremensku crtu.
@@ -99,6 +99,8 @@ Kreiraj JSON datoteku prema primjeru `public/example-deck.json`, najmanje 5 pjes
   {"title":"Naslov","artist":"Izvođač","year":1985}
 ]
 ```
+
+Neobavezna polja `country` (ISO kod, npr. `"HR"`) i `genre` (`pop`, `rock`, `soul`, `disco`, `rnb`, `hiphop`, `electronic`) omogućuju filtriranje po regiji i žanru. Tipovi igre i grupe definirani su u `public/filters.js`; tip s manje od 5 pjesama ne prikazuje se.
 
 Učitaj listu pri kreiranju sobe, pa u DJ načinu pusti pjesmu preko Spotifyja ili odaberi lokalni audio. Za slušanje na daljinu svaki sudionik treba imati pristup istoj glazbi preko vlastitog autoriziranog izvora; ova aplikacija ne reproducira zaštićene snimke s interneta.
 
