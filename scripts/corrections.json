@@ -39,5 +39,14 @@
 "Someone Like You – Adele": {"year":2011},
 "Wannabe – Spice Girls": {"genre":"pop"},
 "Eye of the Tiger – Survivor": {"genre":"rock"},
-"Super Bass – Nicki Minaj": {"country":"US"}
+"Super Bass – Nicki Minaj": {"country":"US"},
+"Jas ja imam silata – Gjoko Taneski":{"genre":"rock","language":"exyu"},
+"Devojka tvog druga – Sandra Afrika":{"genre":"dance","language":"exyu"},
+"Kavasaki – Rasta":{"language":"exyu"},
+"Lovin' Me – Maraaya":{"language":"en"},
+"Hvala, ne! – Lea Sirk":{"genre":"dance"},
+"Hasta la vista – Hurricane":{"language":"exyu"},
+"Voda – Ana Soklič":{"language":"exyu"},
+"Rijeka – Nina Kraljić":{"language":"exyu"},
+"Biggie Boom Boom – Baby Lasagna":{"language":"en"}
 }

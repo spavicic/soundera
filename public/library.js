@@ -20,6 +20,12 @@ const use=lib=>{current=lib;videos=new Map(lib.songs.map(t=>[songKey(t),t.youtub
 use(current);
 try{const saved=read(storageKey);if(saved)use(parse(saved))}catch{}
 export const songs=()=>current.songs;
+let names=null,namesOf=null;
+// Every artist in the database, for guessing.
+export function artists(){
+ if(namesOf!==current){namesOf=current;names=[...new Set(current.songs.map(t=>t.artist))].sort((a,b)=>a.localeCompare(b,'hr'))}
+ return names;
+}
 export const updated=()=>current.updated;
 // Resolves to true when newer songs arrived.
 export const refresh=()=>busy??=(async()=>{

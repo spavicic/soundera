@@ -1,4 +1,5 @@
-// Builds public/catalog.json, the classified song database. Usage: node scripts/build-catalog.js [max new songs] [max slow lookups]
+// Builds public/catalog.json, the classified song database. Usage: node scripts/build-catalog.js [max new songs] [max slow lookups] [home]
+// "home" looks only for songs by performers from the former Yugoslavia.
 // Songs, years, countries, genres and languages come from Wikidata (CC0). A song is accepted only when
 //  - YouTube confirms the video exists, may be embedded and names both the song and its artist, and
 //  - MusicBrainz independently confirms the year of first release by that artist (at most one year apart).
@@ -12,7 +13,7 @@ import {catalog as curated} from '../public/catalog.js';
 import {youtubeId} from '../public/youtube.js';
 import {validSong,FIELDS} from '../public/library.js';
 
-const maxNew=Number(process.argv[2]??300),AGENT='music-metadata-lookup/1.0';
+const maxNew=Number(process.argv[2]??300),homeOnly=process.argv[4]==='home',AGENT='music-metadata-lookup/1.0';
 const root=new URL('../',import.meta.url),out=new URL('public/catalog.json',root),cacheDir=new URL('.cache/',root),cacheFile=new URL('musicbrainz.json',cacheDir);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),json=async(f,d)=>{try{return JSON.parse(await readFile(f,'utf8'))}catch{return d}};
 const chunks=(a,n)=>Array.from({length:Math.ceil(a.length/n)},(_,i)=>a.slice(i*n,i*n+n));
@@ -102,7 +103,7 @@ async function candidates(known){
   o.year=Math.min(o.year,Number(r.year));o.videos.add(r.yt);songs.set(r.s,o);
  }
  const caps={1950:60,1960:220,1970:260,1980:330,1990:330,2000:330,2010:330,2020:200},all=[...songs.values()].filter(o=>o.year>=1950&&!known.has(o.id));
- return all.filter(o=>o.home&&o.links>=3).concat(Object.entries(caps).flatMap(([d,n])=>all.filter(o=>!o.home&&Math.floor(o.year/10)*10===Number(d)).sort((a,b)=>b.links-a.links).slice(0,n)));
+ return all.filter(o=>o.home).concat(homeOnly?[]:Object.entries(caps).flatMap(([d,n])=>all.filter(o=>!o.home&&Math.floor(o.year/10)*10===Number(d)).sort((a,b)=>b.links-a.links).slice(0,n)));
 }
 async function describe(list){
  const names=(await pool(chunks(list.map(o=>o.id),150),4,c=>sparql(`SELECT DISTINCT ?s ?sLabel ?p ?pLabel WHERE{VALUES ?s{${ids(c)}} ?s wdt:P175 ?p. ${LABEL}}`))).flat();
@@ -169,6 +170,7 @@ async function main(){
   const about=info.get(o.performer)??[],origin=about.filter(r=>r.k==='origin').map(r=>r.v),citizen=about.filter(r=>r.k==='citizen').map(r=>r.v);
   const places=origin.length?origin:citizen,country=places.find(c=>!yuCountries.includes(c)&&c!=='AL')??places[0];
   const own=(facts.get(o.id)??[]).filter(r=>r.k==='genre').map(r=>r.vLabel),g=genre(own)??genre(about.filter(r=>r.k==='genre').map(r=>r.vLabel));
+  if(homeOnly&&!yuCountries.includes(country)){no('not from the region');continue}
   if(!country||!g){no('no country or genre');continue}
   const year=confirmed(o)??(slow<maxSlow||norm(o.title)+'|'+norm(o.artist) in cache?(slow++,await firstRelease(o.title,o.artist,cache)):null);
   if(++done%50===0){await writeFile(cacheFile,JSON.stringify(cache));console.log(`Years checked ${done}, added ${added}`)}

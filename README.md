@@ -5,10 +5,14 @@ Originalni glazbeni party kviz za iPhone, iPad, Android i računala. Radi kao PW
 ## Pravila
 
 - Kreiraj sobu, izaberi tip igre (npr. Osamdesete, Rock i metal, Domaći hitovi) ili vlastite kriterije: godine, regiju, žanr, jezik, poznatost i Euroviziju. Kriterije možeš spremiti kao **vlastiti tip igre** (ostaje na tom uređaju). Zatim izaberi 5, 8, 12 ili 20 rundi. Prednost imaju pjesme koje na tvom uređaju još nisu odigrane.
-- **Naslov i izvođač:** svi vide naziv pjesme i pogađaju godinu izdanja.
-- **DJ:** voditelj vidi naziv pjesme te je dodirom na ploču pušta i zaustavlja u YouTube playeru unutar igre (rezerva: Spotify ili vlastita audio datoteka). Ostali vide samo pitanje. DJ ne osvaja bodove. Aplikacija ne struji audio na druge telefone.
-- Svi igrači zasebno šalju odgovor. Voditelj otkriva godinu; rezultat se računa na serveru, bez mogućnosti izmjene odgovora. Otkrivene pjesme slažu se na zajedničku vremensku crtu.
-- Bodovanje: točna godina 100, odstupanje 1 godina 80, 2–3 godina 60, 4–5 godina 40, 6–10 godina 20, ostalo 0.
+- **Svi pogađaju:** voditelj pušta pjesmu, a svi (i voditelj) pogađaju izvođača i godinu. Naziv pjesme i izvođač nisu vidljivi dok traje pogađanje.
+- **DJ:** voditelj pušta pjesme i ne pogađa; naziv pjesme može prikazati samo sebi. DJ ne osvaja bodove. Aplikacija ne struji audio na druge telefone.
+- Izvođač se upisuje u polje s popisom svih izvođača iz baze, koji se filtrira prema unosu. Nije obavezan. Velika slova, kvačice, razmaci, interpunkcija i početni „The” ne utječu na točnost, a kod dueta je dovoljan jedan izvođač.
+- Svi igrači zasebno šalju odgovor, bez mogućnosti izmjene. **Kad odgovori zadnji igrač, rezultati se automatski prikazuju svima.** Voditelj ih može otkriti i ranije. Otkrivene pjesme slažu se na zajedničku vremensku crtu.
+- Bodovanje (najviše 300 po rundi), računa ga server:
+  - godina: točna 100, odstupanje 1 godina 80, 2–3 godine 60, 4–5 godina 40, 6–10 godina 20, ostalo 0;
+  - izvođač: točan 100;
+  - brzina: do 50 % osvojenih bodova. Puni dodatak vrijedi prvih 5 sekundi, zatim pada do nule nakon 60 sekundi. Netočan odgovor ne dobiva ništa za brzinu. Vrijeme teče od trenutka kad voditelj prvi put pusti pjesmu u rundi.
 - Pobjeđuje osoba s najviše bodova, uz prikaz izjednačenja.
 - Pjesme dolaze iz baze `public/catalog.json` (vidi „Baza pjesama”). Godina je godina prvog izdanja; kod pjesama s albuma izdanih kasnije kao singl moguća je razlika od jedne godine.
 
@@ -41,7 +45,7 @@ Za multiplayer test na jednom računalu (s konfiguriranim Supabaseom) koristi dr
 4. Nikad ne koristi secret key, service-role key ili lozinku baze u frontendu.
 5. Za lokalnu provjeru upiši URL i javni ključ u `public/config.js`, pokreni lokalni server i otvori stranicu.
 
-Projekt koristi JSON RPC preko HTTPS-a i sinkronizira stanje svake 2 sekunde dok je soba otvorena. Baza zaključava red sobe pri svakoj izmjeni, provjerava ulogu voditelja, runde i odgovor te ne vraća ključeve igrača, buduće pjesme ili godinu prije otkrivanja. Ključevi igrača generiraju se lokalno nasumično. Kod sobe nije lozinka: bilo tko tko zna ili pogodi kod može ući u otvorenu čekaonicu. Ova MVP verzija namijenjena je privatnom društvu, ne javnom natjecanju; nema zaštitu od masovnog stvaranja soba, rate limiting ni korisničke račune.
+Projekt koristi JSON RPC preko HTTPS-a i sinkronizira stanje svake 2 sekunde dok je soba otvorena. Baza zaključava red sobe pri svakoj izmjeni, provjerava ulogu voditelja, runde i odgovor te ne vraća ključeve igrača, buduće pjesme ili godinu prije otkrivanja. Naziv trenutne pjesme tijekom pogađanja dobiva samo uređaj voditelja, jer on pušta glazbu. Ključevi igrača generiraju se lokalno nasumično. Kod sobe nije lozinka: bilo tko tko zna ili pogodi kod može ući u otvorenu čekaonicu. Ova MVP verzija namijenjena je privatnom društvu, ne javnom natjecanju; nema zaštitu od masovnog stvaranja soba, rate limiting ni korisničke račune.
 
 Besplatni Supabase ima ograničenja korištenja i može pauzirati projekt nakon tjedan dana neaktivnosti; projekt je moguće ponovo aktivirati u dashboardu. Ne nadograđuj na plaćeni paket. Cijene i ograničenja: https://supabase.com/pricing .
 
@@ -66,7 +70,7 @@ U GitHub repozitoriju:
 4. Nakon uspješnog workflowa odaberi View deployment. URL je obično `https://TVOJE-IME.github.io/soundera/`.
 5. Svaki sljedeći push na `main` automatski pokreće testove i deployment.
 
-Ako varijable nisu postavljene, deployment namjerno ostaje u lokalnom demo načinu. SQL backend treba postaviti samo jednom, osim budućih migracija.
+Ako varijable nisu postavljene, deployment namjerno ostaje u lokalnom demo načinu. Kad se promijeni `supabase/schema.sql`, ponovno ga cijelog pokreni u SQL Editoru **prije** objave; postojeće sobe ostaju.
 
 ### Ažuriranje igre
 
@@ -82,7 +86,7 @@ Mobilni demo bez interneta može koristiti prethodno učitanu aplikaciju. Pravi 
 
 ## Baza pjesama
 
-`public/catalog.json` sadrži naslov, izvođača, godinu, državu, žanr, jezik, poznatost i video svake pjesme. Slaže je `npm run catalog -- [najviše novih] [najviše sporih provjera]`:
+`public/catalog.json` sadrži naslov, izvođača, godinu, državu, žanr, jezik, poznatost i video svake pjesme. Slaže je `npm run catalog -- [najviše novih] [najviše sporih provjera] [home]` (`home` traži samo izvođače s područja bivše Jugoslavije):
 
 - podaci su s Wikidate (CC0), godinu mora potvrditi MusicBrainz, a YouTube mora potvrditi da video postoji i odgovara pjesmi;
 - `scripts/domestic.json` — ručno birani domaći hitovi; ovdje dodaj nove;
@@ -95,7 +99,7 @@ Igra bazu osvježava u pozadini pri otvaranju, povratku na nju i kreiranju sobe.
 
 ## Glazba s YouTubea
 
-Pjesme iz baze sviraju u službenom ugrađenom YouTube playeru koji vidi samo voditelj, u oba načina igre. Player mora ostati vidljiv (najmanje 200×200 px), a zaslon uključen. ID-ovi videa su u bazi; za vlastite dodatke koristi samo službene videe koji dopuštaju ugradnju. Mogući su oglasi. Za pjesme iz vlastite liste bez polja `youtube` ploča otvara Spotify.
+Pjesme iz baze sviraju u službenom ugrađenom YouTube playeru koji vidi samo voditelj, u oba načina igre. Player je skriven jer otkriva pjesmu; voditelj ga može prikazati gumbom „Prikaži YouTube player”. Ako mobitel traži dodir u samom playeru, pojavi se sam. **Napomena:** uvjeti YouTubea traže vidljiv player, pa je skrivanje na odgovornost onoga tko objavljuje igru. Zaslon mora ostati uključen. Mobitel voditelja može naziv pjesme prikazati i u sistemskoj obavijesti za medije. ID-ovi videa su u bazi; za vlastite dodatke koristi samo službene videe koji dopuštaju ugradnju. Mogući su oglasi. Za pjesme iz vlastite liste bez polja `youtube` ploča otvara Spotify.
 
 ## Glazba sa Spotifyja
 
@@ -121,7 +125,7 @@ Učitaj listu pri kreiranju sobe, pa u DJ načinu pusti pjesmu preko Spotifyja i
 
 - `public/` — PWA (HTML, CSS, JavaScript, ikone, manifest, service worker)
 - `supabase/schema.sql` — tablica privatnih soba i validirane RPC funkcije
-- `tests/engine.test.js` — automatski testovi bodovanja, skrivanja odgovora, DJ načina i tijeka igre
+- `tests/engine.test.js` — automatski testovi bodovanja, izvođača, brzine, skrivanja odgovora, DJ načina i tijeka igre
 - `tests/schema.test.js` — testovi SQL sheme i usklađenosti s lokalnim engineom
 - `scripts/serve.js` — lokalni razvojni server
 - `.github/workflows/deploy.yml` — CI/CD za GitHub Pages

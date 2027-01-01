@@ -1,8 +1,16 @@
-// The DJ's visible YouTube player. It lives outside #app so that re-rendering the room never reloads
+// The host's YouTube player, out of sight unless the host wants to see it, because the video gives the
+// song away. It lives outside #app so that re-rendering the room never reloads
 // the iframe: music keeps playing through the reveal, and iOS keeps its permission to play sound.
 let api,player,ready=false,current=null,wantPlay=false,state='loading',watchdog,notify=()=>{};
 const box=document.querySelector('#player');
-const set=s=>{if(s!==state){state=s;notify(s)}};
+let wanted=false;
+// Hidden with CSS and never with display:none, which would stop the music. When a phone demands a tap
+// inside the player, it has to appear.
+const sync=()=>{if(!box)return;const visible=wanted||state==='blocked';box.classList.toggle('offstage',!visible);box.inert=!visible};
+export const visible=()=>wanted;
+export function setVisible(v){wanted=v;sync()}
+sync();
+const set=s=>{if(s!==state){state=s;sync();notify(s)}};
 export const status=()=>state;
 export const onStatus=fn=>{notify=fn};
 export function prepare(){
